@@ -1,0 +1,4 @@
+Dec 22 10:15:21 kali sshd[2001]: Failed password for root from 172.16.0.50 port 50221 ssh2
+Dec 22 10:15:25 kali sshd[2002]: Failed password for root from 172.16.0.50 port 50222 ssh2
+Dec 22 10:15:29 kali sshd[2003]: Failed password for root from 172.16.0.50 port 50223 ssh2
+Dec 22 10:16:10 kali sshd[2004]: Accepted password for avi from 172.16.0.50 port 50224 ssh2

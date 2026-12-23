@@ -1,0 +1,184 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+}
+
+header {
+    background: #111c30;
+    padding: 30px;
+    text-align: center;
+    border-bottom: 2px solid #2563eb;
+}
+
+header h1 {
+    color: #38bdf8;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+main {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #172338;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+.card h3 {
+    color: #94a3b8;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    color: #38bdf8;
+    font-size: 32px;
+}
+
+.panel {
+    background: #172338;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #334155;
+    overflow-x: auto;
+}
+
+.panel h2 {
+    color: #38bdf8;
+    margin-bottom: 20px;
+}
+
+.alert {
+    background: #3b1721;
+    border-left: 4px solid #ef4444;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+}
+
+.alert strong {
+    color: #f87171;
+}
+
+.alert p {
+    margin-top: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #334155;
+}
+
+th {
+    color: #38bdf8;
+}
+
+tr:hover {
+    background: #22314a;
+}
+
+@media (max-width: 700px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        width: 95%;
+    }
+}
+
+.chart-container {
+    max-width: 400px;
+    height: 300px;
+    margin: 20px auto;
+    position: relative;
+}
+
+.export-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.export-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+#logSearch {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0b1120;
+    color: white;
+    font-size: 14px;
+}
+
+/* SOC Alert Severity Colors */
+
+.alert.high {
+    border-left: 5px solid #f59e0b;
+}
+
+.alert.critical {
+    border-left: 5px solid #ef4444;
+}
+
+.alert.high strong {
+    color: #f59e0b;
+}
+
+.alert.critical strong {
+    color: #ef4444;
+}
+
+/* PDF Security Report spacing fix */
+.panel p {
+    margin-bottom: 12px;
+}
+
+.panel .export-btn {
+    display: inline-block;
+    position: static;
+    margin-top: 12px;
+    text-decoration: none;
+}

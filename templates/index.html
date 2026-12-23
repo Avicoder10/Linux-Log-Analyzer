@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Linux Log Analyzer</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Linux Log Analyzer</h1>
+        <p>Brute Force Detection & Security Monitoring</p>
+        <p id="monitorStatus">Live Monitoring: Connecting...</p>
+    </header>
+
+    <main>
+
+        <!-- Flash Messages -->
+        <section class="panel">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="flash-message {{ category }}">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </section>
+
+        <!-- Custom Log File Upload -->
+        <section class="panel">
+
+            <h2>Upload Linux Log File</h2>
+
+            <p>
+                Upload your Linux authentication log file (.log or .txt).
+                Maximum file size: 2 MB.
+            </p>
+
+            <form
+                action="{{ url_for('upload_log') }}"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <input
+                    type="file"
+                    name="logfile"
+                    accept=".log,.txt"
+                    required
+                >
+
+                <button type="submit" class="export-btn">
+                    Upload & Analyze Log
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Dashboard Statistics -->
+        <section class="stats">
+
+            <div class="card">
+                <h3>Failed Logins</h3>
+                <h2 id="failedCount">{{ failed_count }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Successful Logins</h3>
+                <h2 id="successCount">{{ success_count }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Security Alerts</h3>
+                <h2 id="alertCount">{{ alerts|length }}</h2>
+            </div>
+
+        </section>
+
+        <!-- Security Alerts -->
+        <section class="panel">
+
+            <h2>Security Alerts</h2>
+
+            <div id="alertsContainer">
+
+                {% if alerts %}
+                    {% for alert in alerts %}
+
+                    <div class="alert {{ alert.severity|lower }}">
+
+                        <strong>{{ alert.alert }}</strong>
+
+                        <p>Severity: <strong>{{ alert.severity }}</strong></p>
+                        <p>IP Address: {{ alert.ip }}</p>
+
+                        {% if alert.username_count is defined %}
+                        <p>Targeted Usernames: {{ alert.usernames }}</p>
+                        <p>Unique Usernames: {{ alert.username_count }}</p>
+                        {% endif %}
+
+                        <p>Failed Attempts: {{ alert.failed_attempts }}</p>
+                        <p>Detection Window: {{ alert.time_window }}</p>
+
+                        <!-- MITRE ATT&CK Information -->
+                        {% if alert.mitre_id is defined %}
+                        <div class="mitre-info">
+
+                            <h3>MITRE ATT&CK Mapping</h3>
+
+                            <p>
+                                Technique ID:
+                                <strong>{{ alert.mitre_id }}</strong>
+                            </p>
+
+                            <p>
+                                Technique:
+                                {{ alert.mitre_name }}
+                            </p>
+
+                            <p>
+                                Tactic:
+                                {{ alert.mitre_tactic }}
+                            </p>
+
+                            <p>
+                                Reference:
+                                <a
+                                    href="{{ alert.mitre_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View on MITRE ATT&CK
+                                </a>
+                            </p>
+
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+                {% else %}
+                    <p>No suspicious activity detected.</p>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- Login Activity -->
+        <section class="panel">
+
+            <h2>Login Activity</h2>
+
+            <input
+                type="text"
+                id="logSearch"
+                placeholder="Search by IP, username or event..."
+            >
+
+            <button id="exportCSV" class="export-btn">
+                Download Security Report (CSV)
+            </button>
+
+            <table id="loginTable">
+
+                <thead>
+                    <tr>
+                        <th>Line</th>
+                        <th>Timestamp</th>
+                        <th>Event</th>
+                        <th>Username</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+
+                <tbody id="loginTableBody">
+
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.line }}</td>
+                        <td>{{ log.timestamp }}</td>
+                        <td>{{ log.event }}</td>
+                        <td>{{ log.username }}</td>
+                        <td>{{ log.ip }}</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+        <!-- Login Activity Chart -->
+        <section class="panel">
+
+            <h2>Login Activity Overview</h2>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="loginChart"
+                    data-failed="{{ failed_count }}"
+                    data-success="{{ success_count }}">
+                </canvas>
+
+            </div>
+
+        </section>
+
+        <!-- PDF Security Report -->
+        <section class="panel">
+
+            <h2>Security Report</h2>
+
+            <p>
+                Generate and download a PDF report containing
+                login activity, security alerts and IP analysis.
+            </p>
+
+            <a href="{{ url_for('download_report') }}" class="export-btn">
+                Download Security Report (PDF)
+            </a>
+
+        </section>
+
+        <!-- Log Source -->
+        <section class="panel">
+
+            <h2>Log Source</h2>
+
+            <p>
+                Current log file:
+                <strong>{{ log_source }}</strong>
+            </p>
+
+        </section>
+
+        <!-- IP-wise Attack Analysis -->
+        <section class="panel">
+
+            <h2>IP-wise Attack Analysis</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Failed Logins</th>
+                        <th>Successful Logins</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ipStatsBody">
+
+                    {% for ip, stats in ip_stats.items() %}
+                    <tr>
+                        <td>{{ ip }}</td>
+                        <td>{{ stats.failed }}</td>
+                        <td>{{ stats.successful }}</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+        <!-- Database History -->
+        <section class="panel">
+
+            <h2>Database History</h2>
+
+            <div class="stats">
+
+                <div class="card">
+                    <h3>Stored Login Records</h3>
+                    <h2 id="databaseLoginCount">{{ total_logins }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Stored Security Alerts</h3>
+                    <h2 id="databaseAlertCount">{{ total_alerts }}</h2>
+                </div>
+
+            </div>
+
+            <h3>Previous Security Alerts</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>IP Address</th>
+                        <th>Alert Type</th>
+                        <th>Severity</th>
+                        <th>Failed Attempts</th>
+                        <th>Time Window</th>
+                        <th>MITRE ID</th>
+                        <th>MITRE Technique</th>
+                        <th>MITRE Tactic</th>
+                        <th>MITRE Reference</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="databaseHistoryBody">
+
+                    {% for alert in alert_history %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td>{{ alert.ip_address }}</td>
+                        <td>{{ alert.alert_type }}</td>
+                        <td>{{ alert.severity }}</td>
+                        <td>{{ alert.failed_attempts }}</td>
+                        <td>{{ alert.time_window }}</td>
+                        <td>{{ alert.mitre_id or 'N/A' }}</td>
+                        <td>{{ alert.mitre_name or 'N/A' }}</td>
+                        <td>{{ alert.mitre_tactic or 'N/A' }}</td>
+                        <td>
+                            {% if alert.mitre_url and alert.mitre_url.startswith('https://attack.mitre.org/techniques/') %}
+                                <a
+                                    href="{{ alert.mitre_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View MITRE
+                                </a>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ alert.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11">No database history available.</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
